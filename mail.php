@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 header('Content-Type: application/json');
 
-$to = 'shawn@ngsidhu.com';   // <-- where leads are emailed (change if needed)
+$to = 'info@ngsidhu.com';   // <-- where leads are emailed (change if needed)
 
 // Honeypot: bots fill hidden fields -> drop silently
 if (!empty($_POST['company']) || !empty($_POST['website'])) {
@@ -54,4 +54,7 @@ if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
-echo json_encode(['ok' => (bool) @mail($to, $nl($subject), $body, $headers)]);
+// Envelope sender (return-path) on the SENDING domain -> better SPF alignment, less spam-filtering.
+$envelope = '-fnoreply@' . ($_SERVER['HTTP_HOST'] ?? 'sidhulegal.com');
+
+echo json_encode(['ok' => (bool) @mail($to, $nl($subject), $body, $headers, $envelope)]);
